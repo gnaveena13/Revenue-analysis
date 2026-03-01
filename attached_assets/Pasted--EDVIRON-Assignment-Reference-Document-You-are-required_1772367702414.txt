@@ -1,0 +1,707 @@
+# EDVIRON Assignment Reference Document
+
+---
+
+You are required to complete the Data Analyst – Excel & VBA Assignment (Revenue, Commission & Settlement Analytics) as part of your evaluation process.
+
+Please find below the details:
+
+### **Assignment Document (Read Carefully Before Starting):**
+
+https://docs.google.com/document/d/19SrvgEHOAe6NNxa_jwinYp5Li0mrY1OLTXLCHZOpkas/edit?usp=sharing
+
+### Dataset:
+
+https://docs.google.com/spreadsheets/d/1oJbFBBPi2JPGtzh8ecrHHkSUH7-6xOur/edit?gid=1623908093#gid=1623908093
+
+### Submission Form:
+
+Kindly submit your completed assignment using the Google Form below:
+
+[https://docs.google.com/forms/d/e/1FAIpQLSebP65ps136E1rhZiws_WPyLI3qNOnigCNljQh-H9lzFeB83w/viewform…](https://docs.google.com/forms/d/e/1FAIpQLSebP65ps136E1rhZiws_WPyLI3qNOnigCNljQh-H9lzFeB83w/viewform?usp=sharing&ouid=112133775333733313658)
+
+### Submission Deadline:
+
+2nd March, 10:00 AM (Three days from today)
+
+### Important Instructions:
+
+Submit your final Excel file in .xlsm format (macros enabled).
+
+Ensure VBA code is not password protected.
+
+Include your explanation note (revenue logic, assumptions, dashboard rationale).
+
+Make sure all Google Drive links (if any) have appropriate access permissions.
+
+Late or incomplete submissions may not be evaluated.
+
+Please read the assignment brief thoroughly before starting. Accuracy of financial logic, Excel modeling quality, and VBA implementation will carry significant weightage.
+
+---
+
+## Objective
+
+### What you will build
+
+You will build a **cleaned + modeled analytics file** (in **Excel** or **Power BI**) that:
+
+- Cleans and standardizes raw transactions
+- Converts pricing inputs (Flat / %) into **absolute INR values per transaction**
+- Computes:
+    - **ERP Revenue**
+    - **Edviron Net Revenue**
+    - **Edviron Gross Revenue**
+    - **Settlement & exposure metrics**
+- Produces:
+    - Summary reports (time-based, partner-wise, gateway-wise, method-wise)
+    - A fully **interactive dashboard** with slicers/filters and dynamic metrics
+
+### Skills you will gain
+
+- Data cleaning and normalization (audit-friendly approach)
+- Financial logic implementation (pricing layers + margins)
+- Pivot tables / DAX modeling
+- Building interactive dashboards with dynamic filters
+- Business thinking: exposure, settlement, revenue splits, exceptions
+
+---
+
+## Technical Requirements
+
+Choose **either Excel** or **Power BI** (you can do both as practice).
+
+### Option A: Excel (Recommended for strong spreadsheet modeling)
+
+- **Microsoft Excel 2019+ / Microsoft 365**
+    - Needed for Power Query (Get & Transform), PivotTables, slicers, and modern formulas.
+- **Power Query (built into Excel)**
+    - Used to clean, type-cast, standardize pricing fields.
+- **PivotTables + PivotCharts + Slicers/Timeline**
+    - Used for interactive reporting and dashboard controls.
+
+### Option B: Power BI (Recommended for BI modeling + DAX)
+
+- **Power BI Desktop (latest stable)**
+    - Data cleaning using Power Query + modeling using relationships and DAX measures.
+- **DAX (Data Analysis Expressions)**
+    - Used for dynamic measures, KPIs, and filter-aware calculations.
+- **Power Query**
+    - Used for cleaning and transforming raw inputs.
+
+### Data you will receive
+
+A raw Excel file with transaction fields like:
+
+Order ID, Transaction Amount, Payment Method, Bank, Gateway, Student Name, Vendor Amount, Partner Pricing (Flat/%), Merchant Pricing (Flat/%), Edviron Buying (Flat/%), Status, Capture Status, ERP Commission. 
+
+---
+
+## Prerequisites / Pre-Reading (Helpful, not mandatory)
+
+Before starting, ensure you understand:
+
+- **Flat vs Percentage pricing**
+    - Flat: fixed ₹ amount per transaction
+    - %: percent of transaction amount
+- **Pricing layers and revenues**
+    - ERP Revenue = Merchant Pricing − Partner Pricing
+    - Edviron Net Revenue = Partner Pricing − Edviron Buying
+    - Edviron Gross Revenue = ERP Revenue + Edviron Net Revenue
+
+---
+
+## Project Features / Functional Requirements
+
+You must deliver these outputs:
+
+### Part 1: Data Cleaning & Normalization
+
+- Handle missing values
+- Standardize pricing formats (Flat vs %)
+- Ensure numeric consistency
+- Convert all pricing fields into **absolute INR per transaction**
+
+### Part 2: Revenue & Commission Computation (Per Transaction)
+
+Compute:
+
+- ERP Revenue
+- Edviron Net Revenue
+- Edviron Gross Revenue
+- Gateway Fees (if inferable)
+- Net Settlement Amounts
+- Amount payable to ERP
+- Amount retained by Edviron
+    
+    …and **document assumptions** clearly. 
+    
+
+### Part 3: Reports
+
+Create summaries:
+
+- Daily/Weekly/Monthly revenue summary
+- Partner (ERP-wise) performance
+- Gateway-wise & payment method analysis
+- Pending vs settled exposure report
+
+### Part 4: Interactive Dashboard (Core Evaluation)
+
+Dashboard must include:
+
+- KPI tiles (Total Txns, GMV, ERP Revenue, Edviron Net, Edviron Gross, Pending Exposure, Unique Users, Frequency of payment of same user)
+- Charts (revenue split, trend, gateway contribution, payment method mix)
+- Mandatory filters (Date range, Partner, Gateway, Payment Method)
+- Must be dynamic via formulas/DAX (no manual filtering)
+
+### Part 5: Modeling Expectations
+
+- Use formulas/DAX for dynamic logic
+- Modular + readable + commented
+- Avoid hard-coded business calculation references
+
+---
+
+## User Flow / Application Flow (How your solution should work)
+
+1. **Load raw data**
+2. **Clean + standardize columns**
+3. **Normalize pricing into INR values**
+4. **Compute revenues + settlement metrics**
+5. **Build reports (pivot/visual pages)**
+6. **Build dashboard with slicers**
+7. **Write explanation note (logic + assumptions + dashboard rationale)**
+
+---
+
+## Step-by-Step Implementation Guide
+
+Below are detailed steps. Follow either the **Excel Track** or **Power BI Track**.
+
+---
+
+- Track A: Excel (Step-by-step)
+    
+    ## Step 0: Create your workbook and sheets
+    
+    Create an Excel workbook with these sheets (names can vary, but keep them clear):
+    
+    - `Raw_Data` (original import, do not edit values directly)
+    - `Clean_Data` (cleaned + typed)
+    - `Calc_Model` (all helper columns and computed metrics)
+    - `Reports` (PivotTables)
+    - `Dashboard` (tiles + charts + slicers)
+    - `Assumptions_Notes` (your explanation note content)
+    
+    Why: This keeps your work **auditable**—anyone can trace results back to raw. 
+    
+    ---
+    
+    ## Step 1: Import raw data safely (Power Query recommended)
+    
+    **Goal:** Bring data in without breaking formats.
+    
+    **How:**
+    
+    1. Excel → **Data** → **Get Data** → **From Workbook**
+    2. Select the raw file
+    3. Load into Power Query
+    4. In Power Query:
+        - Rename columns (remove extra spaces, consistent casing)
+        - Set data types:
+            - Amounts → Decimal Number
+            - Dates (if present) → Date/DateTime
+            - Status fields → Text
+    5. Load to sheet `Clean_Data`
+    
+    Outcome: You now have a “controlled” dataset (typed + cleanable).
+    
+    ---
+    
+    ## Step 2: Clean the dataset (beginner-friendly checklist)
+    
+    **Goal:** Fix typical raw data issues.
+    
+    ### 2.1 Handle missing values
+    
+    Common strategies:
+    
+    - Missing **Transaction Amount** → flag as error (cannot compute % pricing)
+    - Missing **Pricing fields** → treat as 0 only if business allows; otherwise flag
+    - Missing **Partner/Gateway/Payment Method** → fill as “Unknown” (but flag)
+    
+    Create a column: `Data_Issue_Flag`
+    
+    - “Missing Amount”
+    - “Missing Pricing”
+    - “Unknown Gateway”
+    - etc.
+    
+    Why: You’ll need a clean base before revenue computation. 
+    
+    ### 2.2 Standardize pricing formats (Flat vs %)
+    
+    Your pricing columns may contain values like:
+    
+    - `5` meaning ₹5 (flat)
+    - `0.5%` meaning 0.5 percent
+    - `0.005` meaning already decimal percent (ambiguous!)
+    
+    You must normalize them into:
+    
+    - `Partner_Pricing_Type` = `FLAT` or `PERCENT`
+    - `Partner_Pricing_Rate` = numeric (e.g., 5 or 0.5)
+    
+    Repeat for:
+    
+    - Merchant Pricing
+    - Edviron Buying
+    
+    ---
+    
+    ## Step 3: Convert all pricing into absolute INR per transaction
+    
+    **Goal:** For each transaction, compute:
+    
+    - `Partner_Pricing_INR`
+    - `Merchant_Pricing_INR`
+    - `Edviron_Buying_INR`
+    
+    ### Key assumption (must document)
+    
+    When pricing is %: **% is applied on Transaction Amount** (unless dataset indicates otherwise). Put this clearly in your Notes. 
+    
+    ### Example Excel snippet: convert Flat/% to INR
+    
+    Assume:
+    
+    - `Transaction_Amount` in `B2`
+    - Pricing type in `C2` (“FLAT” or “PERCENT”)
+    - Pricing rate in `D2` (e.g., 5 or 0.5 for 0.5%)
+    
+    ```
+    =IF(C2="FLAT", D2, B2*D2/100)
+    ```
+    
+    **Explanation (simple):**
+    
+    - If it’s flat, INR value is the same as the rate.
+    - If it’s percent, INR value = amount × percent ÷ 100.
+    
+    ---
+    
+    ## Step 4: Compute revenue metrics per transaction
+    
+    Use the assignment definitions:
+    
+    - **ERP Revenue** = Merchant Pricing − Partner Pricing
+    - **Edviron Net Revenue** = Partner Pricing − Edviron Buying
+    - **Edviron Gross Revenue** = ERP Revenue + Edviron Net Revenue
+    
+    ### Example Excel snippet: ERP revenue
+    
+    Assume:
+    
+    - `Merchant_Pricing_INR` in `E2`
+    - `Partner_Pricing_INR` in `F2`
+    
+    ```
+    =E2 - F2
+    ```
+    
+    ### Example Excel snippet: Edviron Gross Revenue
+    
+    Assume:
+    
+    - `ERP_Revenue` in `G2`
+    - `Edviron_Net_Revenue` in `H2`
+    
+    ```
+    =G2 + H2
+    ```
+    
+    ---
+    
+    ## Step 5: Settlement, payable, retained (recommended approach)
+    
+    The brief says:
+    
+    - Gateway settles the entire gross amount to Edviron
+    - Edviron later settles ERP’s share
+    
+    ### Suggested settlement interpretation (document as assumption)
+    
+    - **Amount payable to ERP** = ERP Revenue (or ERP Commission field if that is the contract basis)
+    - **Amount retained by Edviron** = Edviron Net Revenue
+    - **Pending Exposure** depends on Status + Capture Status (see next step)
+    
+    If the dataset has both **ERP Revenue** (computed) and **ERP Commission** (provided), decide one:
+    
+    - Option 1: Treat `ERP Commission` as payable (more “ground truth”)
+    - Option 2: Treat computed ERP revenue as payable
+        
+        Just don’t mix silently—document it.
+        
+    
+    ---
+    
+    ## Step 6: Pending vs Settled exposure logic
+    
+    You must create a report for:
+    
+    - Capture pending
+    - ERP payable outstanding
+    - Edviron receivable risk
+    
+    ### Beginner-friendly way to implement:
+    
+    Create helper columns:
+    
+    - `Is_Success` = Status="SUCCESS"
+    - `Is_Failed` = Status="FAILED"
+    - `Is_Pending` = Status="PENDING"
+    - `Is_Capture_Pending` = Capture Status indicates pending (you define mapping)
+    
+    Then compute:
+    
+    - `ERP_Payable_Outstanding` = IF(Capture Pending OR Status Pending, ERP payable, 0)
+    - `Edviron_Risk_Amount` = IF(Pending, Transaction Amount, 0)
+        
+        (Or another risk definition—again, document it.)
+        
+    
+    ---
+    
+    ## Step 7: Build reports using PivotTables
+    
+    Create PivotTables for each report group:
+    
+    ### 7.1 Daily/Weekly/Monthly Revenue Summary
+    
+    Metrics:
+    
+    - Total Transaction Volume (count of Order ID)
+    - GMV (sum of Transaction Amount)
+    - ERP Revenue, Edviron Net, Edviron Gross
+    - Unique Users (distinct Student Name)
+    - (Optional) Success rate %
+    
+    **Tip:** If you don’t have a date column, you cannot do daily/weekly/monthly properly—flag this as a data limitation and explain.
+    
+    ### 7.2 Partner-wise performance
+    
+    Pivot by Partner/ERP field:
+    
+    - Transactions
+    - Revenue split
+    - Avg take rate (see snippet below)
+    
+    ### 7.3 Gateway & Payment Method analysis
+    
+    Pivot by Gateway / Payment Method:
+    
+    - Volume, revenue
+    - Success vs failure rates
+    
+    ### 7.4 Pending vs settled exposure report
+    
+    Pivot by Partner/Gateway:
+    
+    - Capture Pending count + amount
+    - ERP outstanding payable
+    - Edviron risk amounts
+    
+    ---
+    
+    ## Step 8: Build the interactive dashboard in Excel
+    
+    ### Required KPI tiles
+    
+    - Total Transactions
+    - Total GMV
+    - ERP Revenue
+    - Edviron Net Revenue
+    - Edviron Gross Revenue
+    - Pending Exposure
+    - Unique Users
+    - Frequency of payment of same user
+    
+    ### Required charts
+    
+    - Revenue split (Edviron vs ERP)
+    - Time trend (Daily/Monthly)
+    - Gateway contribution
+    - Payment method mix
+    
+    ### Mandatory controls
+    
+    - Date range selector
+    - Partner filter
+    - Gateway filter
+    - Payment method filter
+    
+    **How to make it truly interactive in Excel**
+    
+    - Use PivotCharts connected to PivotTables
+    - Use **Slicers** (Partner/Gateway/Method)
+    - Use **Timeline** (Date)
+    - Use “Report Connections” to connect slicers to all pivots
+    
+    Outcome: Any slicer change updates **all tiles + charts** automatically (no manual filtering).
+    
+- Track B: Power BI (Step-by-step)
+    
+    ## Step 1: Load data (Power Query)
+    
+    1. Power BI Desktop → Get Data → Excel
+    2. Select raw transactions sheet
+    3. In Power Query:
+        - Remove extra spaces in headers
+        - Set correct data types
+        - Split pricing fields if they combine value + type
+        - Create normalized columns like:
+            - `PartnerPricingType`, `PartnerPricingRate`
+            - `MerchantPricingType`, `MerchantPricingRate`
+            - `EdvironBuyingType`, `EdvironBuyingRate`
+    
+    Why: Clean transformations should be done before DAX wherever possible.
+    
+    ---
+    
+    ## Step 2: Create INR pricing columns in Power Query (recommended)
+    
+    Add custom column for each pricing INR value:
+    
+    ### Example (Power Query M) snippet (concept)
+    
+    ```
+    = if [PartnerPricingType] = "FLAT"
+      then [PartnerPricingRate]
+      else [TransactionAmount] * [PartnerPricingRate] / 100
+    ```
+    
+    **Explanation:**
+    
+    Power Query calculates a fixed INR number per row so that later DAX measures are simpler and faster.
+    
+    ---
+    
+    ## Step 3: Build DAX measures (core metrics)
+    
+    Create measures for:
+    
+    - Total Transactions
+    - GMV
+    - ERP Revenue
+    - Edviron Net Revenue
+    - Edviron Gross Revenue
+    - Pending Exposure
+    - Unique Users
+    - Success/Failure rates
+    
+    ### Example DAX snippet: GMV
+    
+    ```
+    Total GMV = SUM(Transactions[Transaction Amount])
+    ```
+    
+    ### Example DAX snippet: ERP Revenue (sum of per-row ERP revenue)
+    
+    (Assuming you created a column `ERP_Revenue_Row`)
+    
+    ```
+    ERP Revenue = SUM(Transactions[ERP_Revenue_Row])
+    ```
+    
+    ### Example DAX snippet: Success Rate
+    
+    ```
+    Success Rate % =
+    DIVIDE(
+        CALCULATE(COUNTROWS(Transactions), Transactions[Status] = "SUCCESS"),
+        COUNTROWS(Transactions)
+    )
+    ```
+    
+    **Explanation:**
+    
+    - `CALCULATE` applies a filter (SUCCESS only)
+    - `DIVIDE` avoids divide-by-zero errors
+    
+    ---
+    
+    ## Step 4: Reports pages (Power BI)
+    
+    Create report pages similar to Excel pivots:
+    
+    1. **Time Summary** (daily/weekly/monthly)
+    2. **Partner Performance**
+    3. **Gateway & Payment Method**
+    4. **Pending vs Settled Exposure** 
+    
+    Use:
+    
+    - Line chart (trend)
+    - Stacked column (split)
+    - Donut/treemap (mix)
+    - Matrix table (breakdowns)
+    
+    ---
+    
+    ## Step 5: Interactive Dashboard page
+    
+    Build a “Dashboard” page with:
+    
+    - KPI cards (tiles)
+    - Required visuals
+    - Slicers:
+        - Date (Between)
+        - Partner
+        - Gateway
+        - Payment method
+    
+    **Rule:** Ensure all visuals respond to slicers automatically (default Power BI behavior if your model is set right).
+    
+    ---
+    
+    ## Validation Rules & Constraints (Recommended)
+    
+    Create flags to catch business issues (also great for bonus points):
+    
+    - Negative margin:
+        - Merchant Pricing INR < Partner Pricing INR (ERP revenue negative)
+        - Partner Pricing INR < Edviron Buying INR (Edviron net negative)
+    - Missing pricing
+    - Success with capture pending mismatch
+    - Duplicate Order ID
+    
+    ---
+    
+    ## Error Handling Guidelines
+    
+    - Use `DIVIDE()` in DAX instead of `/`
+    - In Excel, use `IFERROR()` for display-safe KPIs (but do not hide data quality issues—flag them)
+    - Build a separate “Exceptions” report page/sheet so issues are visible
+    
+    ---
+    
+    ## Testing Instructions (Quick checklist)
+    
+    Before submission, test these:
+    
+    - Changing date range updates all KPIs + charts
+    - Partner filter updates revenue split and gateway/method charts
+    - Pending exposure changes correctly when filtering
+    - Totals match between:
+        - Transaction-level sums
+        - Pivot/visual totals
+    - Spot-check 10 random transactions:
+        - Percent pricing conversion correct?
+        - Revenue formulas correct?
+
+## Project Structure
+
+## If using Excel (.xlsx) – recommended sheet structure
+
+```
+Revenue_Analytics.xlsx
+├── Raw_Data
+├── Clean_Data
+├── Calc_Model
+├── Reports
+├── Dashboard
+└── Assumptions_Notes
+```
+
+### Purpose of each
+
+- **Raw_Data:** untouched imported data for audit trail
+- **Clean_Data:** cleaned types, standardized formats
+- **Calc_Model:** all computed INR pricing + revenues + settlement logic
+- **Reports:** PivotTables and supporting tables
+- **Dashboard:** final interactive view for evaluation
+- **Assumptions_Notes:** your 1–2 page explanation content
+
+## If using Power BI (.pbix) – recommended structure
+
+```
+Revenue_Analytics.pbix
+├── Power Query (Transformations)
+├── Data Model (Tables + Relationships)
+├── Measures (DAX)
+└── Report Pages
+    ├── Dashboard
+    ├── Time Summary
+    ├── Partner Performance
+    ├── Gateway & Payment Method
+    └── Pending vs Settled Exposure
+```
+
+---
+
+## UI/UX Guidelines (Simple but strong)
+
+- Keep dashboard to **one page** (scroll-free if possible)
+- Use consistent number formatting:
+    - ₹ with commas (e.g., ₹1,25,000)
+    - Percent with 1–2 decimals
+- Put slicers at top/left (easy discovery)
+- Use clear titles like “Edviron Net Revenue (₹)”
+- Add a small “Assumptions” text box on dashboard (1–2 bullets)
+
+---
+
+## Evaluation Criteria / Grading Rubric (What matters most)
+
+Your work is evaluated heavily on:
+
+- Financial logic accuracy (High)
+- Excel/Power BI modeling & reports (High)
+- Dashboard quality & usability (Very High)
+- Dashboard clarity (High)
+- Business thinking (High)
+- Documentation (Medium)
+
+---
+
+## Common Mistakes & Troubleshooting
+
+1. **Mixing flat and percent without tagging**
+    - Fix: add explicit `Type` column and compute INR consistently.
+2. **Using manual filters instead of slicers/model**
+    - Fix: Use pivot slicers (Excel) or report slicers (Power BI).
+3. **Not documenting assumptions**
+    - Fix: Maintain an “Assumptions_Notes” section from day 1.
+4. **Hard-coded cell references in business logic**
+    - Fix: use structured references (Excel Tables) and measures (Power BI).
+5. **Unique Users incorrect**
+    - Excel: use Power Pivot “Distinct Count” or helper + pivot workaround
+    - Power BI: `DISTINCTCOUNT(StudentName)`
+
+---
+
+## Extension Tasks / Bonus Challenges (Strong signal)
+
+Pick 1–2:
+
+- Automated reconciliation logic
+- Exception flagging (negative margins, pricing errors)
+- Scenario toggles (stress test Flat vs %)
+- UX polish (clean layout, tooltips, drill-through)
+
+---
+
+# Submission Guidelines (Must Include)
+
+Learners must submit the following:
+
+1. **GitHub Repository Link** – containing the complete project source code (Excel/Power BI file + any notes)
+2. **Output images screens** (Power BI Service published link or equivalent sharing link)
+3. **Screen Recording Link** – short video explaining:
+    - Data cleaning approach
+    - Revenue logic
+    - Key dashboard features and filters
+    - Quick walkthrough of model/measures
+
+(Also include the required **1–2 page explanation note** as PDF or sheet: revenue logic + assumptions + dashboard rationale.)

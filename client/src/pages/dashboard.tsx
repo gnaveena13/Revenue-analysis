@@ -1,12 +1,14 @@
 import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import { MOCK_DATA, computeTransactionMetrics } from "@/lib/mock-data";
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, 
-  LineChart, Line, PieChart, Pie, Cell, Legend, AreaChart, Area
+  PieChart, Pie, Cell, Legend, AreaChart, Area, Line
 } from "recharts";
-import { IndianRupee, Users, CreditCard, AlertCircle, RefreshCw, Activity, ArrowUpRight, TrendingUp } from "lucide-react";
+import { IndianRupee, Users, CreditCard, AlertCircle, RefreshCw, Activity, ArrowUpRight, TrendingUp, Download } from "lucide-react";
+import * as XLSX from 'xlsx';
 
 const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
 
@@ -22,7 +24,6 @@ export default function Dashboard() {
     if (gatewayFilter !== "All") data = data.filter(d => d.gateway === gatewayFilter);
     if (methodFilter !== "All") data = data.filter(d => d.paymentMethod === methodFilter);
     
-    // simple date range filtering logic
     const now = new Date();
     if (dateRange === "7D") {
       const past = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -46,19 +47,15 @@ export default function Dashboard() {
 
     filteredData.forEach(tx => {
       const txMetrics = computeTransactionMetrics(tx);
-      
       totalGMV += tx.amount;
-      
       if (tx.status === "SUCCESS") {
         erpRevenue += txMetrics.erpRevenue;
         edvironNetRevenue += txMetrics.edvironNetRevenue;
         edvironGrossRevenue += txMetrics.edvironGrossRevenue;
       }
-
       if (tx.status === "PENDING" || tx.captureStatus === "PENDING") {
         pendingExposure += tx.amount;
       }
-
       uniqueUsers.add(tx.studentName);
     });
 
@@ -76,6 +73,30 @@ export default function Dashboard() {
     };
   }, [filteredData]);
 
+  const exportToExcel = () => {
+    const exportData = filteredData.map(tx => {
+      const m = computeTransactionMetrics(tx);
+      return {
+        'Order ID': tx.orderId,
+        'Date': tx.date,
+        'Student Name': tx.studentName,
+        'Amount': tx.amount,
+        'Status': tx.status,
+        'Gateway': tx.gateway,
+        'Method': tx.paymentMethod,
+        'Partner': tx.partner,
+        'ERP Revenue': m.erpRevenue.toFixed(2),
+        'Edviron Net': m.edvironNetRevenue.toFixed(2),
+        'Edviron Gross': m.edvironGrossRevenue.toFixed(2)
+      };
+    });
+
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Analytics Report");
+    XLSX.writeFile(wb, "Edviron_Revenue_Report.xlsx");
+  };
+
   // Chart Data Preparations
   const timeSeriesData = useMemo(() => {
     const grouped = filteredData.reduce((acc, tx) => {
@@ -89,12 +110,10 @@ export default function Dashboard() {
     return Object.values(grouped).sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
   }, [filteredData]);
 
-  const revenueSplitData = useMemo(() => {
-    return [
-      { name: 'ERP Revenue', value: metrics.erpRevenue },
-      { name: 'Edviron Net', value: metrics.edvironNetRevenue },
-    ];
-  }, [metrics]);
+  const revenueSplitData = useMemo(() => [
+    { name: 'ERP Revenue', value: metrics.erpRevenue },
+    { name: 'Edviron Net', value: metrics.edvironNetRevenue },
+  ], [metrics]);
 
   const gatewayData = useMemo(() => {
     const grouped = filteredData.reduce((acc, tx) => {
@@ -120,7 +139,6 @@ export default function Dashboard() {
     <div className="min-h-screen bg-gray-50/50 p-6 md:p-8">
       <div className="max-w-7xl mx-auto space-y-8">
         
-        {/* Header & Controls */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-gray-900">Revenue Analytics</h1>
@@ -128,6 +146,10 @@ export default function Dashboard() {
           </div>
 
           <div className="flex flex-wrap gap-3">
+            <Button variant="outline" onClick={exportToExcel} className="flex gap-2 items-center">
+              <Download className="w-4 h-4" /> Export Excel
+            </Button>
+            
             <Select value={dateRange} onValueChange={setDateRange}>
               <SelectTrigger className="w-[140px] bg-white border-gray-200">
                 <SelectValue placeholder="Date Range" />
@@ -160,19 +182,6 @@ export default function Dashboard() {
                 <SelectItem value="Razorpay">Razorpay</SelectItem>
                 <SelectItem value="PayU">PayU</SelectItem>
                 <SelectItem value="Cashfree">Cashfree</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Select value={methodFilter} onValueChange={setMethodFilter}>
-              <SelectTrigger className="w-[150px] bg-white border-gray-200">
-                <SelectValue placeholder="Method" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="All">All Methods</SelectItem>
-                <SelectItem value="UPI">UPI</SelectItem>
-                <SelectItem value="Credit Card">Credit Card</SelectItem>
-                <SelectItem value="Debit Card">Debit Card</SelectItem>
-                <SelectItem value="Net Banking">Net Banking</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -231,8 +240,6 @@ export default function Dashboard() {
 
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Revenue Trend */}
           <Card className="lg:col-span-2 border-gray-100 shadow-sm">
             <CardHeader>
               <CardTitle className="text-lg font-semibold">GMV & Revenue Trend</CardTitle>
@@ -263,7 +270,6 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* Revenue Split */}
           <Card className="border-gray-100 shadow-sm">
             <CardHeader>
               <CardTitle className="text-lg font-semibold">Revenue Split</CardTitle>
@@ -291,7 +297,6 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* Gateway Contribution */}
           <Card className="lg:col-span-2 border-gray-100 shadow-sm">
             <CardHeader>
               <CardTitle className="text-lg font-semibold">Gateway Contribution (GMV)</CardTitle>
@@ -315,7 +320,6 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* Payment Method Mix */}
           <Card className="border-gray-100 shadow-sm">
             <CardHeader>
               <CardTitle className="text-lg font-semibold">Payment Methods</CardTitle>
@@ -341,7 +345,6 @@ export default function Dashboard() {
               </ResponsiveContainer>
             </CardContent>
           </Card>
-
         </div>
       </div>
     </div>
